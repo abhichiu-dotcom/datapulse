@@ -1,0 +1,18 @@
+# Render Blueprint: free demo instance.
+# The free plan has no disk, so workspaces reset whenever the service sleeps or redeploys.
+# To keep data: use a paid plan, add a disk mounted at /data, and add PostgreSQL.
+services:
+  - type: web
+    name: datapulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - { key: DATAPULSE_COOKIE_SECURE, value: "true" }
+      - { key: DATAPULSE_MAX_UPLOAD_MB, value: "5" }
+      - { key: DATAPULSE_MAX_ROWS, value: "20000" }
+      - { key: DATAPULSE_MAX_DATASETS_PER_WORKSPACE, value: "8" }
+      # Keep memory inside 512 MB
+      - { key: MALLOC_ARENA_MAX, value: "2" }
+      - { key: OMP_NUM_THREADS, value: "1" }
+      - { key: OPENBLAS_NUM_THREADS, value: "1" }
