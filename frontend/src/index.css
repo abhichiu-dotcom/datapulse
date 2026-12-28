@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@theme {
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-ground: #0a0b0e;
+  --color-panel: #101216;
+  --color-raised: #171a20;
+  --color-line: #22262e;
+  --color-line-strong: #353b46;
+  --color-ink: #eceef2;
+  --color-soft: #b3b9c4;
+  --color-dim: #8b929f;
+  /* Chart slots, in fixed order. Checked for colour-blind separation on --color-panel. */
+  --color-c1: #4c8df6;
+  --color-c2: #19a3a8;
+  --color-c3: #9a6bf0;
+  --color-c4: #d08a1e;
+  --color-c5: #db5a8b;
+  --color-link: #7fb0ff;
+  --color-good: #3fb27f;
+  --color-warn: #e0a640;
+  --color-bad: #ef6a6a;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-ground); }
+  body { margin: 0; background: var(--color-ground); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  button, select, summary, [role="tab"] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-c1); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  ::selection { background: #4c8df655; }
+}
+@utility num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
+@keyframes shimmer { 50% { opacity: .45; } }
+.reduce-motion *, .reduce-motion *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
