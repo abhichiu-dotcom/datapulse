@@ -80,23 +80,23 @@ function Performance({ r, e }: { r: Run; e: Experiment }) {
       {d.actual_vs_predicted && <div className="grid items-start gap-6 xl:grid-cols-2">
         <Panel title="Predicted against actual" hint={`The 90% range of ± ${num(d.interval!.half_width)} held for ${pct(d.interval!.holdout_coverage)} of held-out rows.`}><ActualPredicted rows={d.actual_vs_predicted} half={d.interval!.half_width} target={target} /></Panel>
         <Panel title="Size of the misses" hint="Actual minus predicted. A centred, even shape means no steady bias."><CountHistogram counts={d.residuals!.counts} edges={d.residuals!.edges} x="Actual minus predicted" height={320} /></Panel></div>}
-      {d.thresholds && <Threshold d={d} positive={e.summary.positive!} />}
+      {d.thresholds && <Threshold d={d} positive={e.summary.positive!} target={target} />}
       {d.confusion && !d.thresholds && <div className="grid items-start gap-6 xl:grid-cols-2"><Panel title="Confusion matrix"><Confusion {...d.confusion} /></Panel>{!!d.roc?.length && <Panel title="ROC curve, one class against the rest"><CurveChart diagonal series={d.roc.map((x) => ({ label: `${x.label} (${x.auc.toFixed(3)})`, points: x.points }))} x="False alarm rate" y="Share found" /></Panel>}</div>}
       {d.pr && <div className="grid items-start gap-6 xl:grid-cols-2"><Panel title="Precision and recall" hint={`Guessing would sit on the dashed line at ${pct(d.pr.prevalence)}.`}><CurveChart series={[{ label: "Model", points: d.pr.points }]} base={d.pr.prevalence} x="Recall" y="Precision" /></Panel>
         <Panel title="Can you trust the probabilities?" hint="If it says 30%, about 30% should turn out true. Points on the dashed line mean honest probabilities."><CurveChart diagonal series={[{ label: "Model", points: d.calibration!.map((c) => ({ x: c.predicted, y: c.observed })) }]} x="Predicted probability" y="Observed share" /></Panel></div>}
     </div>
   );
 }
-function Threshold({ d, positive }: { d: Diagnostics; positive: string }) {
+function Threshold({ d, positive, target }: { d: Diagnostics; positive: string; target: string }) {
   const [t, setT] = useState(0.5);
   const at = d.thresholds!.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
   const f1 = (x: typeof at) => (2 * x.tp) / Math.max(1, 2 * x.tp + x.fp + x.fn);
   const bestF1 = useMemo(() => d.thresholds!.reduce((a, b) => (f1(b) > f1(a) ? b : a)), [d]);
   const prec = at.tp + at.fp ? at.tp / (at.tp + at.fp) : null, rec = at.tp / (at.tp + at.fn), other = d.confusion!.labels[0]!;
   return (
-    <Panel title="Choose a cut-off" hint={`Rows scoring above the cut-off are called “${positive}”. Lower it to find more of them, at the price of more false alarms. Tuning it here uses the held-out rows, so expect slightly weaker results on new data.`}>
+    <Panel title="Choose a cut-off" hint={`Rows scoring above the cut-off are called ${target} = ${positive}. Lower it to find more of them, at the price of more false alarms. Tuning it here uses the held-out rows, so expect slightly weaker results on new data.`}>
       <div className="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2"><div className="min-w-52 flex-1"><Slider label="Cut-off" min={0.01} max={0.99} step={0.01} value={t} onChange={setT} /></div><span className="num text-xl">{at.t.toFixed(2)}</span><Button size="sm" onClick={() => setT(bestF1.t)}>Use the best F1 ({bestF1.t.toFixed(2)})</Button></div>
-      <div className="grid items-start gap-8 xl:grid-cols-[auto_1fr]"><div><Confusion labels={d.confusion!.labels} matrix={[[at.tn, at.fp], [at.fn, at.tp]]} /><dl className="mt-5 space-y-2 [&>div]:flex [&>div]:justify-between [&>div]:gap-6 [&_dt]:text-soft"><div><dt>Finds this share of {positive} rows</dt><dd className="num">{pct(rec)}</dd></div><div><dt>Right when it says {positive}</dt><dd className="num">{prec === null ? "–" : pct(prec)}</dd></div><div><dt>False alarms</dt><dd className="num">{num(at.fp)} of {num(at.fp + at.tn)} {other}</dd></div></dl></div>
+      <div className="grid items-start gap-8 xl:grid-cols-[auto_1fr]"><div><Confusion labels={d.confusion!.labels} matrix={[[at.tn, at.fp], [at.fn, at.tp]]} /><dl className="mt-5 space-y-2 [&>div]:flex [&>div]:justify-between [&>div]:gap-6 [&_dt]:text-soft"><div><dt>Rows with {target} = {positive} that it finds</dt><dd className="num">{pct(rec)}</dd></div><div><dt>Right when it says {target} = {positive}</dt><dd className="num">{prec === null ? "–" : pct(prec)}</dd></div><div><dt>False alarms</dt><dd className="num">{num(at.fp)} of {num(at.fp + at.tn)} rows with {target} = {other}</dd></div></dl></div>
         <div className="min-w-0"><h3 className="mb-1 text-[13px] text-soft">ROC curve. Area {d.roc![0]!.auc.toFixed(3)}; the dot is your cut-off.</h3><CurveChart diagonal height={320} series={[{ label: "Model", points: d.roc![0]!.points }]} marker={{ x: at.fp / (at.fp + at.tn), y: rec }} x="False alarm rate" y="Share found" /></div></div>
     </Panel>
   );

@@ -52,7 +52,7 @@ export default function Landing() {
         </section>
         <section className="mb-20 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-line bg-panel p-7 sm:p-10"><div><h2 className="text-2xl font-semibold tracking-tight">Seven steps, from messy file to prediction</h2><p className="mt-1 text-soft">The guided demo runs the real thing on sample data.</p></div><Button variant="primary" size="lg" onClick={tour}>Start the demo</Button></section>
       </main>
-      <footer className="border-t border-line py-8 text-[13px] text-dim">DataPulse. Sample datasets are synthetic.</footer>
+      <footer className="flex flex-wrap justify-between gap-3 border-t border-line py-8 text-[13px] text-dim"><span>Sample datasets are synthetic. This is a public demo, so don't upload private data.</span><a className="text-link hover:underline" href="https://github.com/abhichiu-dotcom/datapulse">Source code on GitHub</a></footer>
     </div>
   );
 }
