@@ -277,8 +277,8 @@ def _results(use, c: Context, cols) -> str:
         )
     elif e["kind"] == "binary":
         plain = (
-            f"Shown one {e['positive']} row and one that isn't, it ranks them correctly {pc(t['roc_auc'] * 100)} of the time; guessing gets 50%. "
-            f"At a 0.5 cut-off it finds {pc(t['recall'] * 100)} of the {e['positive']} rows, and when it says {e['positive']} it's right {pc(t['precision'] * 100)} of the time."
+            f"Shown one row where {e['target']} is {e['positive']} and one where it isn't, it ranks them correctly {pc(t['roc_auc'] * 100)} of the time; guessing gets 50%. "
+            f"At a 0.5 cut-off it finds {pc(t['recall'] * 100)} of the rows where {e['target']} is {e['positive']}, and when it says {e['positive']} it's right {pc(t['precision'] * 100)} of the time."
         )
     elif e["kind"] == "multiclass":
         plain = f"It gets {pc(t['accuracy'] * 100)} of held-out rows right, with a macro F1 of {num(t['f1_macro'])} against {num(e['baseline'])} for simple guessing."
