@@ -1,6 +1,12 @@
 # DataPulse
 
+[![CI](https://github.com/abhichiu-dotcom/datapulse/actions/workflows/ci.yml/badge.svg)](https://github.com/abhichiu-dotcom/datapulse/actions/workflows/ci.yml)
+
 Upload a dataset, clean it, test its patterns, train models, and see how far each result can be trusted.
+
+**[Try the live demo](https://datapulse-jzss.onrender.com)** and choose *Take the guided demo*. It runs on a free server, so the first visit can take about a minute to wake up, and training takes two to three minutes. Uploads are erased when it sleeps, so please don't use private data.
+
+**Built with** Python, FastAPI, scikit-learn, pandas, SciPy, statsmodels, SQLAlchemy, PostgreSQL, React, TypeScript, Tailwind CSS and Docker.
 
 ![Landing page](docs/landing.png)
 
@@ -45,6 +51,10 @@ npm run dev                                          # http://localhost:5173
 | **Experiments** | Settings, seed, data version and data hash saved for every run, with side-by-side comparison. |
 
 ![Model results](docs/results.png)
+
+| Which patterns hold up | Forecast with a tested range |
+|---|---|
+| ![Pattern tests](docs/patterns.png) | ![Forecast](docs/forecast.png) |
 
 ## Architecture
 
